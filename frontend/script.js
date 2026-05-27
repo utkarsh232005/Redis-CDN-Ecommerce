@@ -8,12 +8,9 @@ const resolveApiBase = () => {
     // 2. Check the current browser URL
     const { protocol, hostname, port } = window.location;
 
-    // If we are running locally (Live Server or file://)
     if (hostname === "127.0.0.1" || hostname === "localhost" || protocol === "file:") {
-        // If Nginx is proxying on 8080
-        if (port === "8080") return "/api";
-        // Default local backend port
-        return "http://127.0.0.1:3000";
+        // We are using Nginx to proxy everything on the same port, so we can just use relative paths
+        return "";
     }
 
     // 3. ✨ SERVERLESS PRODUCTION FALLBACK ✨
@@ -293,4 +290,183 @@ if (close) {
     close.addEventListener("click", () => {
         nav.classList.remove("active");
     });
+}
+
+// ===== Auth Logic =====
+const token = localStorage.getItem("token");
+const username = localStorage.getItem("username");
+
+function updateNavAuth() {
+    const authLink = document.getElementById("nav-auth-link");
+    if (authLink) {
+        if (token) {
+            authLink.textContent = "Logout (" + username + ")";
+            authLink.href = "#";
+            authLink.onclick = (e) => {
+                e.preventDefault();
+                logout();
+            };
+        } else {
+            authLink.textContent = "Login";
+            authLink.href = "auth.html";
+            authLink.onclick = null;
+        }
+    }
+}
+
+async function logout() {
+    if (token) {
+        try {
+            await fetch(`${API_BASE}/api/auth/logout`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+        } catch (err) {
+            console.error("Logout failed:", err);
+        }
+    }
+    localStorage.removeItem("token");
+    localStorage.removeItem("username");
+    window.location.href = "index.html";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    updateNavAuth();
+
+    const loginForm = document.getElementById("login-form");
+    if (loginForm) {
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const user = document.getElementById("login-username").value;
+            const pass = document.getElementById("login-password").value;
+            const msg = document.getElementById("login-msg");
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass })
+                });
+                
+                if (res.ok) {
+                    const data = await res.json();
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("username", data.username);
+                    window.location.href = "index.html";
+                } else {
+                    msg.textContent = await res.text();
+                    msg.className = "auth-msg error-msg";
+                }
+            } catch (err) {
+                msg.textContent = "Network error";
+                msg.className = "auth-msg error-msg";
+            }
+        });
+    }
+
+    const regForm = document.getElementById("register-form");
+    if (regForm) {
+        regForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const user = document.getElementById("reg-username").value;
+            const pass = document.getElementById("reg-password").value;
+            const msg = document.getElementById("reg-msg");
+            
+            try {
+                const res = await fetch(`${API_BASE}/api/auth/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass, role: 'ROLE_USER' })
+                });
+                
+                if (res.ok) {
+                    msg.textContent = "Registration successful! Please login.";
+                    msg.className = "auth-msg success-msg";
+                    regForm.reset();
+                } else {
+                    msg.textContent = await res.text();
+                    msg.className = "auth-msg error-msg";
+                }
+            } catch (err) {
+                msg.textContent = "Network error";
+                msg.className = "auth-msg error-msg";
+            }
+        });
+    }
+});
+
+// ===== Checkout Logic =====
+function openCheckout() {
+    const cart = getCart();
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+    if (!token) {
+        alert("Please login to proceed to checkout!");
+        window.location.href = "auth.html";
+        return;
+    }
+    const modal = document.getElementById("checkout-modal");
+    if (modal) modal.style.display = "block";
+}
+
+function closeCheckout() {
+    const modal = document.getElementById("checkout-modal");
+    if (modal) modal.style.display = "none";
+}
+
+async function processCheckout(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    const msg = document.getElementById("checkout-msg");
+    btn.disabled = true;
+    btn.textContent = "Processing...";
+    
+    const cart = getCart();
+    const orderItems = cart.map(item => ({
+        productId: item.id,
+        quantity: item.qty,
+        price: 0 // In real app, the backend verifies prices. For this mock, we just send structure.
+    }));
+    
+    const totalRaw = document.getElementById("cart-total").textContent.replace('$','');
+    const totalAmount = parseFloat(totalRaw) || 0;
+
+    const orderPayload = {
+        customerUsername: username,
+        totalAmount: totalAmount,
+        items: orderItems
+    };
+
+    try {
+        const res = await fetch(`${API_BASE}/api/orders`, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify(orderPayload)
+        });
+        
+        if (res.ok) {
+            msg.innerHTML = "<span class='success-msg'>Payment successful! Order placed.</span>";
+            saveCart([]);
+            renderCart();
+            setTimeout(() => {
+                closeCheckout();
+                window.location.href = "index.html";
+            }, 2000);
+        } else {
+            msg.innerHTML = "<span class='error-msg'>Checkout failed: " + await res.text() + "</span>";
+            btn.disabled = false;
+            btn.textContent = "Pay Now";
+        }
+    } catch (err) {
+        msg.innerHTML = "<span class='error-msg'>Network error during checkout.</span>";
+        btn.disabled = false;
+        btn.textContent = "Pay Now";
+    }
 }

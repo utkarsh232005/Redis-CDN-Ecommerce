@@ -31,6 +31,7 @@
                 <li><a href="blog.html">Blog</a></li>
                 <li><a href="about.html">About</a></li>
                 <li><a href="contact.html">Contact</a></li>
+                <li><a href="auth.html" id="nav-auth-link">Login</a></li>
                 <li id="lg-bag"><a href="cart.html"><i class="far fa-shopping-bag"></i></a></li>
                 <a href="#" id="close"><i class="far fa-times"></i></a>
             </ul>
@@ -91,9 +92,35 @@
                     <td><strong id="cart-total">$0.00</strong></td>
                 </tr>
             </table>
-            <button class="normal">Proceed to checkout</button>
+            <button class="normal" id="checkout-btn" onclick="openCheckout()">Proceed to checkout</button>
         </div>
     </section>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCheckout()">&times;</span>
+            <h2>Secure Checkout</h2>
+            <div id="checkout-msg"></div>
+            <form id="checkout-form" onsubmit="processCheckout(event)">
+                <label>Name on Card</label>
+                <input type="text" required placeholder="John Doe">
+                <label>Card Number</label>
+                <input type="text" required placeholder="1234 5678 9101 1121" maxlength="19">
+                <div style="display: flex; gap: 10px;">
+                    <div style="flex: 1;">
+                        <label>Expiry Date</label>
+                        <input type="text" required placeholder="MM/YY" maxlength="5">
+                    </div>
+                    <div style="flex: 1;">
+                        <label>CVV</label>
+                        <input type="text" required placeholder="123" maxlength="3">
+                    </div>
+                </div>
+                <button type="submit" class="normal" style="width: 100%; margin-top: 15px; background: #088178; color: white;">Pay Now</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Newsletter -->
     <section id="newsletter" class="section-p1 section-m1">
