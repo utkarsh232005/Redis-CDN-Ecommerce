@@ -20,4 +20,9 @@ public class OrderController {
         Order savedOrder = orderRepository.save(order);
         return ResponseEntity.ok(savedOrder);
     }
+
+    @GetMapping("/customer/{username}")
+    public ResponseEntity<java.util.List<Order>> getOrdersByCustomer(@PathVariable String username) {
+        return ResponseEntity.ok(orderRepository.findByCustomerUsername(username));
+    }
 }

@@ -1341,3 +1341,70 @@ footer .copyright {
 .modal-content input:focus {
     border-color: #088178;
 }
+
+/* ===== Orders Page Styles ===== */
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    display: inline-block;
+}
+
+.status-badge.pending {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.completed {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-badge.cancelled {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+#orders {
+    overflow-x: auto;
+    padding: 40px 80px;
+}
+
+#orders table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+#orders table thead td {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #222;
+    border-bottom: 3px solid #088178;
+    padding: 18px 10px;
+    text-align: left;
+}
+
+#orders table tbody td {
+    padding: 15px 10px;
+    font-size: 14px;
+    color: #465b52;
+    text-align: left;
+    vertical-align: middle;
+}
+
+#orders table td:nth-child(1) {
+    width: 120px;
+}
+
+#orders table td:nth-child(3) {
+    width: 150px;
+}
+
+#orders table td:nth-child(4) {
+    width: 150px;
+    text-align: center;
+}
