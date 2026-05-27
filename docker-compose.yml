@@ -13,11 +13,11 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:postgresql://db.bbiuadpxcjbdfyieeqil.supabase.co:5432/postgres"
       SPRING_DATASOURCE_USERNAME: "postgres"
-      SPRING_DATASOURCE_PASSWORD: "Utkarsh@2312005"
+      SPRING_DATASOURCE_PASSWORD: "${SUPABASE_DB_PASSWORD}"
       SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
       SPRING_REDIS_HOST: "redis"
       SPRING_REDIS_PORT: "6379"
-      JWT_SECRET: "mySecureAndVeryLongSecretKeyForHMCSignatures1234567890!"
+      JWT_SECRET: "${JWT_SECRET}"
       JWT_EXPIRATION: "86400000"
     depends_on:
       redis:
@@ -30,7 +30,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: "jdbc:postgresql://db.bbiuadpxcjbdfyieeqil.supabase.co:5432/postgres"
       SPRING_DATASOURCE_USERNAME: "postgres"
-      SPRING_DATASOURCE_PASSWORD: "Utkarsh@2312005"
+      SPRING_DATASOURCE_PASSWORD: "${SUPABASE_DB_PASSWORD}"
       SPRING_JPA_HIBERNATE_DDL_AUTO: "validate"
       EUREKA_SERVER_HOSTPORT: "core-service:8080"
     depends_on:
